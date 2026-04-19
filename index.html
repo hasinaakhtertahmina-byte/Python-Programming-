@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeEarn Hub | Learn Python & Freelance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0f14;
+            --bg-elevated: #111920;
+            --bg-card: #161f29;
+            --fg: #e8f0f8;
+            --fg-muted: #6b8299;
+            --accent: #00d9ff;
+            --accent-secondary: #00ff88;
+            --accent-warm: #ff6b35;
+            --border: rgba(0, 217, 255, 0.15);
+            --glow: rgba(0, 217, 255, 0.4);
+            --radius: 16px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.7;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Particle Canvas Background */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Ambient Glow */
+        .ambient-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-1 {
+            top: -200px;
+            right: -100px;
+            background: var(--accent);
+        }
+
+        .glow-2 {
+            bottom: 20%;
+            left: -200px;
+            background: var(--accent-secondary);
+            opacity: 0.15;
+        }
+
+        /* Scroll Progress */
+        #progress-container {
+            position: fixed;
+            top: 0;
+            z-index: 1001;
+            width: 100%;
+            height: 3px;
+            background: transparent;
+        }
+
+        #progress-bar {
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+            width: 0%;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.25rem 5%;
+            background: rgba(10, 15, 20, 0.85);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            padding: 0.75rem 5%;
+            background: rgba(10, 15, 20, 0.95);
+        }
+
+        .logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--fg);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav a {
+            color: var(--fg-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: all 0.25s ease;
+            transform: translateX(-50%);
+        }
+
+        nav a:hover {
+            color: var(--fg);
+        }
+
+        nav a:hover::before {
+            width: 60%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 120px 10% 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0, 217, 255, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .hero-badge .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-secondary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            max-width: 900px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s ease 0.1s forwards;
+        }
+
+        .hero h1 .highlight {
+            color: var(--accent);
+            position: relative;
+        }
+
+        .hero h1 .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+            border-radius: 2px;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--fg-muted);
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s ease 0.2s forwards;
+        }
+
+        /* Verification Box */
+        .verification-box {
+            background: var(--bg-card);
+            padding: 16px 32px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s ease 0.3s forwards;
+        }
+
+        .verification-box:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .verification-box.verified {
+            border-color: var(--accent-secondary);
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .checkbox {
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--fg-muted);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .verification-box:hover .checkbox {
+            border-color: var(--accent);
+        }
+
+        .checkbox svg {
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s ease;
+        }
+
+        .verification-box.verified .checkbox {
+            background: var(--accent-secondary);
+            border-color: var(--accent-secondary);
+        }
+
+        .verification-box.verified .checkbox svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .verification-box span {
+            font-weight: 500;
+            color: var(--fg);
+        }
+
+        /* Main Content */
+        #main-content {
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section {
+            padding: 100px 5%;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--fg-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Article Grid */
+        .article-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 32px;
+        }
+
+        .content-card {
+            background: var(--bg-card);
+            padding: 32px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        .content-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .content-card:hover {
+            border-color: rgba(0, 217, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .content-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .content-card h3 .icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(0, 217, 255, 0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .content-card p {
+            color: var(--fg-muted);
+            margin-bottom: 1rem;
+        }
+
+        .content-card ul {
+            list-style: none;
+            margin: 1.5rem 0;
+        }
+
+        .content-card ul li {
+            padding: 10px 0;
+            padding-left: 28px;
+            position: relative;
+            color: var(--fg-muted);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .content-card ul li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        /* Sidebar Card */
+        .sidebar .content-card {
+            background: linear-gradient(135deg, var(--bg-card), rgba(0, 217, 255, 0.08));
+        }
+
+        .sidebar .content-card.highlight {
+            border-color: var(--accent);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: var(--accent);
+            color: var(--bg);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--fg);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.15);
+        }
+
+        /* Platform Section */
+        #platforms {
+            background: linear-gradient(180deg, transparent, rgba(0, 217, 255, 0.02), transparent);
+        }
+
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .p-card {
+            background: var(--bg-card);
+            padding: 28px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        .p-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .p-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent), var(--accent-secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .p-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(0, 217, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .p-card:hover::before {
+            opacity: 1;
+        }
+
+        .p-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .p-card p {
+            color: var(--fg-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Country Section */
+        #countries {
+            background: var(--bg-elevated);
+        }
+
+        .country-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 28px;
+        }
+
+        .c-card {
+            background: var(--bg-card);
+            padding: 40px 32px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        .c-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .c-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 217, 255, 0.3);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .c-card .flag {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: block;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        }
+
+        .c-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .c-card p {
+            color: var(--fg-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Sticky CTA */
+        .sticky-cta {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .sticky-cta.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .sticky-cta .btn {
+            box-shadow: 0 10px 40px rgba(0, 217, 255, 0.4);
+        }
+
+        /* Popup */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .popup-overlay.active {
+            opacity: 1;
+        }
+
+        .popup-content {
+            background: var(--bg-card);
+            padding: 48px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            max-width: 480px;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .popup-overlay.active .popup-content {
+            transform: scale(1);
+        }
+
+        .popup-content h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .popup-content p {
+            color: var(--fg-muted);
+            margin-bottom: 2rem;
+        }
+
+        .popup-close {
+            margin-top: 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--fg-muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+        }
+
+        .popup-close:hover {
+            color: var(--fg);
+        }
+
+        /* Footer */
+        footer {
+            padding: 60px 5%;
+            background: var(--bg);
+            border-top: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .footer-content p {
+            color: var(--fg-muted);
+            font-size: 0.9rem;
+        }
+
+        .footer-links {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .footer-links a {
+            color: var(--fg-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .article-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav a {
+                font-size: 0.85rem;
+                padding: 6px 12px;
+            }
+
+            .hero {
+                padding: 140px 5% 60px;
+            }
+
+            .section {
+                padding: 60px 5%;
+            }
+
+            .content-card {
+                padding: 24px;
+            }
+
+            .sticky-cta {
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .sticky-cta .btn {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Ambient Glows -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <!-- Progress Bar -->
+    <div id="progress-container"><div id="progress-bar"></div></div>
+
+    <!-- Header -->
+    <header id="header">
+        <a href="#" class="logo">
+            <span class="logo-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="16,18 22,12 16,6"></polyline>
+                    <polyline points="8,6 2,12 8,18"></polyline>
+                </svg>
+            </span>
+            CodeEarn Hub
+        </a>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#python">Python</a>
+            <a href="#freelancing">Freelancing</a>
+            <a href="#platforms">Platforms</a>
+            <a href="#countries">Countries</a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-badge">
+            <span class="pulse"></span>
+            Now accepting new learners
+        </div>
+        <h1>Master <span class="highlight">Python</span> and Start Freelancing from Anywhere</h1>
+        <p>Learn the world's most versatile programming language and unlock high-paying remote opportunities. No degree required—just your laptop and determination.</p>
+        
+        <div class="verification-box" id="verify-btn" role="button" tabindex="0" aria-label="Verify you are human">
+            <div class="checkbox" id="check-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0a0f14" stroke-width="3">
+                    <polyline points="20,6 9,17 4,12"></polyline>
+                </svg>
+            </div>
+            <div class="loader" id="loader"></div>
+            <span id="verify-text">Verify to continue</span>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <section class="section" id="python">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Start Your Journey</h2>
+                    <p>Everything you need to go from complete beginner to paid freelancer</p>
+                </div>
+                <div class="article-grid">
+                    <div class="main-content">
+                        <div class="content-card" data-reveal>
+                            <h3>
+                                <span class="icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+                                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                                        <path d="M2 17l10 5 10-5"></path>
+                                        <path d="M2 12l10 5 10-5"></path>
+                                    </svg>
+                                </span>
+                                What is Programming?
+                            </h3>
+                            <p>Programming is the art of giving instructions to a computer to perform specific tasks. Think of it as writing a recipe for a chef. In the digital age, being able to communicate with machines is the ultimate superpower, allowing you to build apps, automate boring tasks, and solve complex global problems from your living room.</p>
+                        </div>
+
+                        <div class="content-card" data-reveal>
+                            <h3>
+                                <span class="icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <path d="M12 6v6l4 2"></path>
+                                    </svg>
+                                </span>
+                                Why Python is Best for Beginners
+                            </h3>
+                            <p>Python is often called "executable pseudocode" because its syntax is incredibly close to the English language. Unlike languages like C++ or Java, Python doesn't force you to manage complex memory or write dozens of lines of code just to print a simple message.</p>
+                            <ul>
+                                <li>Easy to read and write—almost like English</li>
+                                <li>Massive community support and resources</li>
+                                <li>Used by Google, NASA, and Netflix</li>
+                                <li>Versatile: AI, Web Dev, Data Science, and Scripts</li>
+                            </ul>
+                        </div>
+
+                        <div class="content-card" data-reveal>
+                            <h3>
+                                <span class="icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+                                        <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                    </svg>
+                                </span>
+                                Freelancing with Python
+                            </h3>
+                            <p>Freelancing is no longer just about data entry. With Python, you can offer high-value services such as:</p>
+                            <p><strong style="color: var(--accent);">Web Automation:</strong> Writing scripts that save businesses hours of manual work.<br>
+                               <strong style="color: var(--accent);">Web Development:</strong> Using frameworks like Django or Flask to build robust sites.<br>
+                               <strong style="color: var(--accent);">Data Analysis:</strong> Helping companies understand their sales trends.</p>
+                            <a href="https://www.whencominghome.wiki/click?offer_id=36393&pub_id=283177&pub_click_id=ADD_CLICK_ID_HERE&site=PASS_SITE_HERE" class="btn">Start Freelancing Now</a>
+                        </div>
+                    </div>
+
+                    <aside class="sidebar">
+                        <div class="content-card highlight" data-reveal>
+                            <h3 style="color: var(--accent);">Quick Start Guide</h3>
+                            <p style="margin: 15px 0; font-size: 0.95rem;">1. Install Python 3.x<br>2. Learn Basic Syntax<br>3. Build 3 Portfolio Projects<br>4. Create your Freelance Profile</p>
+                            <a href="https://www.whencominghome.wiki/click?offer_id=36393&pub_id=283177&pub_click_id=ADD_CLICK_ID_HERE&site=PASS_SITE_HERE" class="btn" style="width: 100%; justify-content: center; background: var(--bg); color: var(--accent);">Access Full Guide</a>
+                        </div>
+                        <div class="content-card" data-reveal>
+                            <h3>Common Mistakes</h3>
+                            <p style="color: var(--fg-muted); font-size: 0.95rem;">Don't spend months only watching tutorials ("Tutorial Hell"). Start coding small projects immediately to build muscle memory.</p>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="platforms">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Top Freelance Platforms</h2>
+                    <p>Where to find your first clients and build your reputation</p>
+                </div>
+                <div class="platform-grid">
+                    <div class="p-card" data-reveal>
+                        <h3>Upwork</h3>
+                        <p>Best for long-term contracts and professional developers. Create a specialized profile for Python scripts.</p>
+                    </div>
+                    <div class="p-card" data-reveal>
+                        <h3>Fiverr</h3>
+                        <p>Great for "Gigs." You can sell specific Python scripts or bug fixes starting at $5 to $500.</p>
+                    </div>
+                    <div class="p-card" data-reveal>
+                        <h3>Freelancer</h3>
+                        <p>A massive marketplace with competitive bidding. Excellent for finding quick automation tasks.</p>
+                    </div>
+                    <div class="p-card" data-reveal>
+                        <h3>PeoplePerHour</h3>
+                        <p>A UK-based platform that focuses on high-quality talent. Great for European client outreach.</p>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 48px;">
+                    <a href="https://www.whencominghome.wiki/click?offer_id=36393&pub_id=283177&pub_click_id=ADD_CLICK_ID_HERE&site=PASS_SITE_HERE" class="btn btn-secondary">Access All Opportunities</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="countries">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Global Opportunities</h2>
+                    <p>Choose a region to see specific freelance demand and market rates</p>
+                </div>
+                <div class="country-grid">
+                    <div class="c-card" data-reveal>
+                        <span class="flag">🇺🇸</span>
+                        <h3>United States</h3>
+                        <p>High demand for Python automation and data analysis. Average hourly rates: $50 - $150.</p>
+                        <a href="https://www.whencominghome.wiki/click?offer_id=36393&pub_id=283177&pub_click_id=ADD_CLICK_ID_HERE&site=PASS_SITE_HERE" class="btn">Explore Opportunities</a>
+                    </div>
+                    <div class="c-card" data-reveal>
+                        <span class="flag">🇬🇧</span>
+                        <h3>United Kingdom</h3>
+                        <p>Thriving tech scene in London and Manchester. Massive need for Django/Web developers.</p>
+                        <a href="https://www.whencominghome.wiki/click?offer_id=36393&pub_id=283177&pub_click_id=ADD_CLICK_ID_HERE&site=PASS_SITE_HERE" class="btn">Explore Opportunities</a>
+                    </div>
+                    <div class="c-card" data-reveal>
+                        <span class="flag">🇪🇺</span>
+                        <h3>Europe</h3>
+                        <p>Strong demand for remote Python developers across Germany, France, and the Netherlands.</p>
+                        <a href="https://www.whencominghome.wiki/click?offer_id=36393&pub_id=283177&pub_click_id=ADD_CLICK_ID_HERE&site=PASS_SITE_HERE" class="btn">Explore Opportunities</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Sticky CTA -->
+    <div class="sticky-cta" id="sticky-cta">
+        <a href="https://www.whencominghome.wiki/click?offer_id=36393&pub_id=283177&pub_click_id=ADD_CLICK_ID_HERE&site=PASS_SITE_HERE" class="btn">Get Started Now</a>
+    </div>
+
+    <!-- Popup -->
+    <div class="popup-overlay" id="popup">
+        <div class="popup-content">
+            <h2>Ready to Begin?</h2>
+            <p>Download our free Python Freelancing roadmap and get ahead of the competition today.</p>
+            <a href="https://www.whencominghome.wiki/click?offer_id=36393&pub_id=283177&pub_click_id=ADD_CLICK_ID_HERE&site=PASS_SITE_HERE" class="btn">Get Free Roadmap</a>
+            <button class="popup-close" onclick="closePopup()">No thanks, I'll figure it out myself</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p>2024 CodeEarn Hub. All rights reserved.</p>
+            <p style="margin-top: 12px; font-size: 0.8rem;">Disclaimer: This page provides educational information about programming and freelance career paths. Success depends on individual effort and skill acquisition.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize variables first
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let particles = [];
+        let animationFrameId = null;
+
+        // Particle System
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let canvasWidth = 0;
+        let canvasHeight = 0;
+
+        function resizeCanvas() {
+            canvasWidth = window.innerWidth;
+            canvasHeight = window.innerHeight;
+            canvas.width = canvasWidth;
+            canvas.height = canvasHeight;
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const codeChars = '01{}[]<>=/;:pythonfunctionimportreturn';
+        
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                const w = Math.max(1, canvasWidth);
+                const h = Math.max(1, canvasHeight);
+                this.x = Math.random() * w;
+                this.y = Math.random() * h;
+                this.size = Math.max(10, Math.random() * 14 + 10);
+                this.speedY = Math.max(0.1, Math.random() * 0.5 + 0.1);
+                this.opacity = Math.random() * 0.3 + 0.1;
+                this.char = codeChars[Math.floor(Math.random() * codeChars.length)];
+            }
+
+            update() {
+                this.y += this.speedY;
+                if (this.y > canvasHeight) {
+                    this.y = -20;
+                    this.x = Math.random() * Math.max(1, canvasWidth);
+                }
+            }
+
+            draw() {
+                if (!ctx) return;
+                ctx.font = this.size + 'px JetBrains Mono';
+                ctx.fillStyle = 'rgba(0, 217, 255, ' + this.opacity + ')';
+                ctx.fillText(this.char, this.x, this.y);
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = prefersReducedMotion ? 20 : 50;
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            if (!ctx || prefersReducedMotion) return;
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            animationFrameId = requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+        // Human Verification
+        const verifyBtn = document.getElementById('verify-btn');
+        const checkBox = document.getElementById('check-box');
+        const loader = document.getElementById('loader');
+        const mainContent = document.getElementById('main-content');
+        const hero = document.getElementById('home');
+        const verifyText = document.getElementById('verify-text');
+        let isVerified = false;
+
+        function handleVerification() {
+            if (isVerified) return;
+            
+            checkBox.style.display = 'none';
+            loader.style.display = 'block';
+            verifyText.textContent = 'Verifying...';
+            
+            setTimeout(() => {
+                loader.style.display = 'none';
+                checkBox.style.display = 'flex';
+                verifyBtn.classList.add('verified');
+                verifyText.textContent = 'Verified';
+                isVerified = true;
+                
+                setTimeout(() => {
+                    mainContent.style.display = 'block';
+                    mainContent.style.opacity = '0';
+                    
+                    requestAnimationFrame(() => {
+                        mainContent.style.transition = 'opacity 0.8s ease';
+                        mainContent.style.opacity = '1';
+                    });
+                    
+                    const heroHeight = hero.offsetHeight;
+                    window.scrollTo({ top: heroHeight - 80, behavior: 'smooth' });
+                    
+                    initRevealObserver();
+                }, 500);
+            }, 1800);
+        }
+
+        verifyBtn.addEventListener('click', handleVerification);
+        verifyBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleVerification();
+            }
+        });
+
+        // Scroll Progress Bar
+        function updateProgressBar() {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            document.getElementById('progress-bar').style.width = progress + '%';
+        }
+
+        window.addEventListener('scroll', updateProgressBar);
+
+        // Header scroll state
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Scroll Reveal Observer
+        function initRevealObserver() {
+            const revealElements = document.querySelectorAll('[data-reveal]');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.classList.add('visible');
+                        }, index * 100);
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+
+            revealElements.forEach(el => observer.observe(el));
+        }
+
+        // Sticky CTA visibility
+        const stickyCta = document.getElementById('sticky-cta');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 600 && isVerified) {
+                stickyCta.classList.add('visible');
+            } else {
+                stickyCta.classList.remove('visible');
+            }
+        });
+
+        // Popup
+        function showPopup() {
+            if (!isVerified) return;
+            const popup = document.getElementById('popup');
+            popup.style.display = 'flex';
+            requestAnimationFrame(() => {
+                popup.classList.add('active');
+            });
+        }
+
+        function closePopup() {
+            const popup = document.getElementById('popup');
+            popup.classList.remove('active');
+            setTimeout(() => {
+                popup.style.display = 'none';
+            }, 300);
+        }
+
+        // Show popup after delay (only if verified)
+        setTimeout(() => {
+            if (isVerified) {
+                showPopup();
+            }
+        }, 15000);
+
+        // Also show popup on scroll (once) if verified
+        let popupShown = false;
+        window.addEventListener('scroll', () => {
+            if (isVerified && !popupShown && window.scrollY > 1200) {
+                showPopup();
+                popupShown = true;
+            }
+        });
+
+        // Close popup on overlay click
+        document.getElementById('popup').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('popup')) {
+                closePopup();
+            }
+        });
+
+        // Escape key closes popup
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closePopup();
+            }
+        });
+    </script>
+</body>
+</html>
